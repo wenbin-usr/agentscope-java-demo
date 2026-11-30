@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 880" width="100%" role="img" aria-label="AgentScope 2.x ReAct 循环执行流程">
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-brand" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="var(--brand)"/>
+    </marker>
+  </defs>
+  <style>
+    svg {
+      --page: #ffffff;
+      --surface: #ffffff;
+      --surface-muted: #f4f6f5;
+      --border: #d8dfda;
+      --text: #1f2a24;
+      --muted: #5f6f66;
+      --brand: #16a34a;
+      --brand-soft: #e9f7ef;
+      --brand-text: #15803d;
+      font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --page: #141816;
+        --surface: #1c221f;
+        --surface-muted: #171d1a;
+        --border: #34403a;
+        --text: #e9f0ec;
+        --muted: #9db0a6;
+        --brand: #22c55e;
+        --brand-soft: #12301f;
+        --brand-text: #4ade80;
+      }
+    }
+    .page { fill: var(--page); }
+    .band { fill: var(--surface-muted); stroke: var(--border); stroke-width: 1.5; }
+    .card { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .chip { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }
+    .pill { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 1.5; }
+    .diamond { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .capsule { fill: var(--surface-muted); stroke: var(--border); stroke-width: 1; }
+    .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    .dash { stroke: var(--muted); stroke-width: 1.4; fill: none; stroke-dasharray: 5 5; marker-end: url(#arrow); }
+    .loop { stroke: var(--brand); stroke-width: 2.2; fill: none; stroke-linecap: round; marker-end: url(#arrow-brand); }
+    .t-title { fill: var(--text); font-size: 18px; font-weight: 600; }
+    .t-sub { fill: var(--muted); font-size: 12.5px; }
+    .t-card { fill: var(--text); font-size: 14.5px; font-weight: 600; }
+    .t-body { fill: var(--text); font-size: 13px; }
+    .t-muted { fill: var(--muted); font-size: 12.5px; }
+    .t-brand { fill: var(--brand-text); font-size: 12.5px; font-weight: 600; }
+    .t-tag { fill: var(--muted); font-size: 12px; }
+  </style>
+
+  <rect class="page" x="0" y="0" width="1000" height="880"/>
+
+  <text class="t-title" x="40" y="44">AgentScope 2.x · ReAct 循环执行流程</text>
+  <text class="t-sub" x="40" y="68">一次 call()：加载状态 → 推理 / 执行循环 → 落盘</text>
+
+  <!-- 外层准备 -->
+  <rect class="band" x="40" y="92" width="920" height="112" rx="12"/>
+  <rect class="chip" x="60" y="127" width="195" height="46" rx="8"/>
+  <text class="t-body" x="74" y="156">call(msgs, ctx)</text>
+  <rect class="chip" x="285" y="127" width="195" height="46" rx="8"/>
+  <text class="t-body" x="299" y="156">同 session 串行</text>
+  <rect class="chip" x="510" y="127" width="195" height="46" rx="8"/>
+  <text class="t-body" x="524" y="156">加载 AgentState</text>
+  <rect class="chip" x="735" y="127" width="195" height="46" rx="8"/>
+  <text class="t-body" x="749" y="156">用户消息入 context</text>
+
+  <path class="arrow" d="M255 150 H281"/>
+  <path class="arrow" d="M480 150 H506"/>
+  <path class="arrow" d="M705 150 H731"/>
+  <path class="arrow" d="M300 204 V248"/>
+
+  <!-- Reasoning -->
+  <rect class="card" x="190" y="252" width="400" height="158" rx="12"/>
+  <text class="t-card" x="210" y="280">① reasoning(iter)</text>
+  <text class="t-body" x="210" y="308">onReasoning 中间件：压缩 / 驱逐</text>
+  <text class="t-body" x="210" y="332">prependSystemMsg + 工具 schema</text>
+  <text class="t-body" x="210" y="356">model.stream 流式累积 Msg</text>
+  <text class="t-brand" x="210" y="388">iter ≥ maxIters → summarizing() 返回</text>
+
+  <path class="arrow" d="M390 410 V428"/>
+
+  <!-- 是否有工具调用 -->
+  <path class="diamond" d="M399.2 436 Q390 432 380.8 436 L289.2 476 Q280 480 289.2 484 L380.8 524 Q390 528 399.2 524 L490.8 484 Q500 480 490.8 476 Z"/>
+  <text class="t-body" x="390" y="486" text-anchor="middle">有 tool_use？</text>
+
+  <path class="arrow" d="M500 480 H636"/>
+  <text class="t-tag" x="562" y="470">是</text>
+  <path class="arrow" d="M390 528 V568"/>
+  <text class="t-tag" x="402" y="553">否</text>
+
+  <!-- Acting -->
+  <rect class="card" x="640" y="418" width="320" height="164" rx="12"/>
+  <text class="t-card" x="660" y="446">② acting(iter)</text>
+  <text class="t-body" x="660" y="474">权限门控：ASKING → 暂停</text>
+  <text class="t-body" x="660" y="498">Toolkit.callTools(...)</text>
+  <text class="t-body" x="660" y="522">结果写成 TOOL Msg 入 context</text>
+  <text class="t-body" x="660" y="546">firePostActing</text>
+
+  <!-- 回到下一轮推理 -->
+  <path class="loop" d="M800 582 V612 Q800 620 808 620 H966 Q974 620 974 612 V240 Q974 232 966 232 H548 Q540 232 540 240 V252"/>
+  <rect class="capsule" x="845" y="590" width="76" height="20" rx="10"/>
+  <text class="t-muted" x="883" y="604" text-anchor="middle">iter + 1</text>
+
+  <!-- 结束判断 -->
+  <path class="diamond" d="M399.2 576 Q390 572 380.8 576 L289.2 616 Q280 620 289.2 624 L380.8 664 Q390 668 399.2 664 L490.8 624 Q500 620 490.8 616 Z"/>
+  <text class="t-body" x="390" y="626" text-anchor="middle">有可见文本？</text>
+
+  <path class="arrow" d="M390 668 V702"/>
+  <text class="t-tag" x="402" y="690">是</text>
+
+  <rect class="pill" x="270" y="706" width="240" height="64" rx="32"/>
+  <text class="t-card" x="390" y="734" text-anchor="middle">返回 Msg</text>
+  <text class="t-muted" x="390" y="754" text-anchor="middle">saveStateToSession（落盘）</text>
+
+  <path class="arrow" d="M280 620 H248 V730 H240"/>
+  <rect class="pill" x="40" y="700" width="196" height="60" rx="30"/>
+  <text class="t-body" x="138" y="736" text-anchor="middle">注入空回复提醒</text>
+  <path class="dash" d="M138 700 V344 Q138 336 146 336 H186"/>
+  <text class="t-tag" x="130" y="514" text-anchor="end">空回复</text>
+  <text class="t-tag" x="130" y="530" text-anchor="end">→ 下一轮</text>
+
+  <text class="t-muted" x="40" y="816">context 只追加：用户消息 → assistant(tool_use) → tool_result → 下一轮推理</text>
+  <text class="t-muted" x="40" y="838">System Prompt 每轮临时拼接、不落盘；终止：无 tool_use 且有文本 / iter ≥ maxIters / 权限 ASKING / 中断</text>
+</svg>
